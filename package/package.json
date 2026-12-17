@@ -3,6 +3,28 @@
   "version": "0.1.0",
   "description": "Open any component of your React app, in development, as its own documentation page; comment on it and your agent changes the code.",
   "license": "MIT",
+  "author": "marcosmoreiraui (https://github.com/marcosmoreiraui)",
+  "homepage": "https://github.com/marcosmoreiraui/Prune#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/marcosmoreiraui/Prune.git",
+    "directory": "package"
+  },
+  "bugs": {
+    "url": "https://github.com/marcosmoreiraui/Prune/issues"
+  },
+  "keywords": [
+    "react",
+    "components",
+    "design-review",
+    "design-system",
+    "mcp",
+    "claude-code",
+    "codex",
+    "cursor",
+    "vite",
+    "nextjs"
+  ],
   "type": "module",
   "bin": {
     "prune-dev": "bin/prune-dev.mjs"

@@ -106,10 +106,10 @@ describe('init writes the MCP entry for Claude Code, Cursor and Codex', () => {
     const at = path.join(dir, '.claude', 'skills', 'design-review', 'SKILL.md'), rel = path.relative(dir, at);
     const now = fs.readFileSync(path.join(__dirname, '../../package/skills/design-review/SKILL.md'), 'utf8');
     // the versions prune gave before
-    const [old, second] = ['first', 'second'].map((n) => fs.readFileSync(path.join(__dirname, `fixtures/design-review-${n}.md`), 'utf8'));
-    expect([old, second]).not.toContain(now);
+    const [old, second, third] = ['first', 'second', 'third'].map((n) => fs.readFileSync(path.join(__dirname, `fixtures/design-review-${n}.md`), 'utf8'));
+    expect([old, second, third]).not.toContain(now);
     init({ cwd: dir, log: () => {} });
-    for (const text of [old, old.replace(/\n/g, '\r\n'), second]) {
+    for (const text of [old, old.replace(/\n/g, '\r\n'), second, third]) {
       fs.writeFileSync(at, text);
       const log: string[] = [];
       expect(init({ cwd: dir, log: (s: string) => log.push(s) }).changed).toContain(rel);

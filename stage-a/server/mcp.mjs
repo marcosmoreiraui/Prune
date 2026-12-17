@@ -4,7 +4,8 @@
 // The agent also sends the review of a change and looks for components the app already has. It
 // reads them from prune's local server, which keeps them in memory while the app's dev server runs.
 //   claude mcp add prune -- node /path/to/prune/stage-a/server/mcp.mjs
-// The installed package (package/bin) sets globalThis.__pruneMcpBase to find the server of its app.
+// The installed package (package/bin) sets globalThis.__pruneMcpBase to find the server of its app,
+// and globalThis.__pruneVersion to its version.
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import fs from 'node:fs';
@@ -12,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { CASE_FORMAT } from './case-format.mjs';
 import { DOC_FORMAT } from './doc.mjs';
+import { SKILL_STEPS } from './skill-steps.mjs';
 
 const BASE = process.env.PRUNE_URL || `http://localhost:${process.env.PRUNE_PORT || 3599}`;
 
@@ -61,7 +63,7 @@ export function withImage(c, image) {
   if (m) out.push({ type: 'image', data: m[2], mimeType: m[1] });
   return { content: out };
 }
-const server = new McpServer({ name: 'prune', version: '0.0.0-stage-a' });
+const server = new McpServer({ name: 'prune', version: globalThis.__pruneVersion || '0.0.0' });
 server.tool('list_comments', "List the designer's comments: on the app's screen (route, where on it with the marked element's label, selector, file and, when it is one of several items of a list drawn by the same line, which one: position, key and the props that tell it apart; change that one, not another), on a component's page (a variant, an example or a data state) or on a case of a review (component, selector, file; a case also says the width and theme it was seen at, and its file is the case's: change the component, not the case, unless the comment asks for the case itself: missing responses, its made-up data, or a case prune couldn't draw) and requests for a component's .md. Each line starts with its number, id and status (open, read or resolved), then the designer's text.", { open_only: z.boolean().optional().describe('only the ones not resolved yet') }, async ({ open_only }) => {
   const all = (await get('/comments')).filter((c) => !open_only || c.status !== 'resolved');
   return text(all.length ? all.map(line).join('\n') : open_only ? 'No open comments.' : 'No comments yet.');
@@ -80,6 +82,7 @@ server.tool('reply_comment', "Answer a comment without closing it: to explain wh
   return text(`Answered #${c.n} [${c.id}]. The designer sees it in prune.`);
 });
 server.tool('case_format', "How to write the cases of a change: one situation of a screen each, with made-up data and network answers, for the designer to see side by side. Read it before you write .prune/cases.", {}, async () => text(CASE_FORMAT));
+server.tool('skill_steps', "The steps of a skill prune gives this app, as the installed prune has them: design-review (send the designer what you changed, when a change to the UI is done) and reuse (look for a component the app has before you write one). Read them each time the skill is used, and follow them.", { skill: z.enum(Object.keys(SKILL_STEPS)) }, async ({ skill }) => text(SKILL_STEPS[skill]));
 server.tool('doc_format', "The format of a component's .md, the file prune reads for the page's description, text sections and variants the designer asked for.", {}, async () => text(DOC_FORMAT));
 // The review of a change: what the agent created or changed, for the designer to look at.
 export const reviewText = (r) => {

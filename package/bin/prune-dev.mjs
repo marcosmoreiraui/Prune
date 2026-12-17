@@ -14,6 +14,7 @@ if (cmd === 'init') {
   // an unfilled ${...} (a client that does not expand its variables) counts as not given
   const given = opt('--root');
   const root = given && !given.includes('${') ? path.resolve(given) : findRoot(process.cwd());
+  globalThis.__pruneVersion = VERSION;
   globalThis.__pruneMcpBase = async () => {
     if (!root) throw new Error(`${NAME} is not installed in ${process.cwd()} or above. Run the agent in the app's folder, or pass --root <app folder>.`);
     const url = await findServer(root);

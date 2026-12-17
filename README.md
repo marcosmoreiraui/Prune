@@ -4,13 +4,22 @@ A tool for designers who build UI with coding agents. In the app you are develop
 
 prune runs only in development; none of it reaches a production build. It is an early project, not published on npm yet.
 
+![A component's page in prune: the component, a playground for its props and its variants](docs/images/component.png)
+
 ## What you get
 
 - **A component's page:** the component as your app draws it, a playground for its props, its variants, the examples found in your code and its loading, empty and error states.
-- **Comments:** on a component's page or on the app's screen. They reach your agent over MCP.
-- **Cases:** for a change to a whole screen, the agent writes its situations (empty, error, no permission) with made-up data in `.prune/cases`, and gives you a link that shows them side by side.
+- **Comments:** on a component's page, on the app's screen or on a case. They reach your agent over MCP, and its answers come back to prune.
+- **Changes:** when the agent finishes, the components it created or changed. Those on the open screen open their page; for the others prune says where your code uses them.
+- **Cases:** for a change to a whole screen, the agent writes its situations (empty, error, no permission) with made-up data in `.prune/cases`, and gives you a link that shows them side by side, on a phone or a desktop width.
 
 prune shows and you judge: it never marks a case as right or wrong.
+
+![Commenting on a status badge on the app's screen](docs/images/comment.png)
+
+![The cases of a change to an order's panel: cancelled, refunded, long orders, loading and error](docs/images/cases.png)
+
+The app in the screenshots is [Mesa](https://github.com/nunxcc/mesa-dashboard) (MIT), with a change made for the example.
 
 ## Supported
 
@@ -49,7 +58,7 @@ npx --no-install prune-dev init
 In your app's folder. If it says `prune-dev` is not found, step 1 did not install it. It changes only these files and lists each one it changes:
 
 - `vite.config.*`: `import prune from 'prune-dev/vite'` and `prune()` first in `plugins`; or `next.config.*`: the export wrapped in `withPrune(...)`, imported plainly in a `.ts` config and, in `.mjs`/`.js`, in a way that keeps the config working where `prune-dev` is not installed (`next start` after a production install).
-- `.claude/skills/design-review/SKILL.md` and `.claude/skills/reuse/SKILL.md`: the skills `/design-review` and `/reuse` for Claude Code. Run `init` again after updating prune: it adds the ones that are missing and brings up to date the ones prune gave you. A skill with that name that you wrote or changed stays as it is, and `init` says so.
+- `.claude/skills/design-review/SKILL.md` and `.claude/skills/reuse/SKILL.md`: the skills `/design-review` and `/reuse` for Claude Code. Each is a few lines that ask prune for the steps, so updating prune is enough to get new ones. A skill with that name that you wrote or changed stays as it is, and `init` says so.
 - `.mcp.json` (Claude Code), `.cursor/mcp.json` (Cursor) and `.codex/config.toml` (Codex): an MCP server named `prune-dev` that runs `npx --no-install prune-dev mcp` (Cursor's also passes `--root ${workspaceFolder}`). Other entries in those files stay as they were.
 - `package.json` and the lockfile, only if `prune-dev` is not installed yet (through the app's package manager).
 
@@ -61,10 +70,15 @@ Start your app as always and open it on `localhost`. prune's toolbar is at the b
 
 - **Open a component** (the arrow): click a component for its menu, or double-click it to open its page.
 - **Comment:** click anything on the screen and write.
-- **Comments:** every comment, what your agent answered, and the components it changed.
+- **Comments and changes** (the tray): every comment, what your agent answered, and the components it changed. A dot says there is something new.
 - **More:** hide the toolbar until you close the tab.
 
-In your agent: `/design-review` hands you what it changed, and `/reuse` looks for a component you already have before it writes a new one.
+In Claude Code:
+
+- `/design-review`: the agent sends you what it changed. If a screen changes with its data, it also writes the cases and ends with the link that opens them.
+- `/reuse`: the agent looks for a component you already have before it writes a new one.
+
+To update prune, update the `prune-dev` package, restart the dev server and start a new conversation with your agent.
 
 ### Options
 
@@ -79,7 +93,7 @@ In your agent: `/design-review` hands you what it changed, and `/reuse` looks fo
 - After installing, the app's dev server fails with `Could not resolve "<package>"`: the app's lockfile held optional peer dependencies of another package, and npm drops them on any install (not only this one). Add each at the range that package asks for in its `peerDependencies`: `npm install --save-dev <package>@<range>`.
 - The agent says «prune isn't running»: start the app's dev server; if you set `PRUNE_PORT`, give it to the MCP too (Options).
 - No toolbar at the bottom right: open the browser console; prune says there why it did not load (React version, not on localhost, the dev server stopped).
-- A component's page has no examples, or says some variants may be missing: prune reads your code with your app's TypeScript (5, not 7 yet). In an app in JavaScript, `npm install --save-dev typescript@5`, add a `tsconfig.json` with `{ "compilerOptions": { "jsx": "preserve", "allowJs": true }, "include": ["src"] }`, and restart the dev server.
+- A component's page has no examples, or says some variants may be missing: prune reads your code with your app's TypeScript (5; not yet 7, the one new Vite apps come with). Run `npm install --save-dev typescript@5`, in an app in JavaScript also add a `tsconfig.json` with `{ "compilerOptions": { "jsx": "preserve", "allowJs": true }, "include": ["src"] }`, and restart the dev server.
 
 ### Production
 
@@ -104,7 +118,7 @@ npm test
 npm run typecheck
 npm run setup:react18 && npm run test:react18   # the same tests on React 18
 cd ..
-node package/scripts/pack.mjs                   # builds the package
+node package/scripts/pack.mjs                   # builds the package into package/out/
 ```
 
 - `stage-a/`: prune's source. `runtime/` captures and draws components, `canvas/` is the component's page, `ui/` the toolbar, comments and cases, `server/` the local server and the MCP.

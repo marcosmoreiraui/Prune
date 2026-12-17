@@ -31,15 +31,16 @@ const configs = {
   cursor: (() => { const c = JSON.parse(fs.readFileSync(path.join(dir, '.cursor', 'mcp.json'), 'utf8')).mcpServers['prune-dev']; return { ...c, args: c.args.map((a) => a.replace('${workspaceFolder}', path.resolve(dir))) }; })(),
   codex,
 };
+const { version } = JSON.parse(fs.readFileSync(path.join(dir, 'node_modules', 'prune-dev', 'package.json'), 'utf8'));
 const results = { app: appUrl, server, posted: posted.status, agents: {} };
 for (const [who, c] of Object.entries(configs)) {
-  const client = new Client({ name: 'step9-check', version: '0' });
+  const client = new Client({ name: 'install-check', version: '0' });
   try {
     await client.connect(new StdioClientTransport({ command: c.command, args: c.args, cwd: path.resolve(dir), stderr: 'ignore', env: { ...process.env } }));
     const tools = (await client.listTools()).tools.map((t) => t.name);
     const r = await client.callTool({ name: 'list_comments', arguments: {} });
     const body = r.content.map((x) => x.text).join('\n');
-    results.agents[who] = { command: [c.command, ...c.args].join(' '), tools, sawComment: body.includes(text) };
+    results.agents[who] = { command: [c.command, ...c.args].join(' '), version: client.getServerVersion()?.version, tools, sawComment: body.includes(text) };
   } catch (e) {
     results.agents[who] = { command: [c.command, ...c.args].join(' '), error: String(e && e.message || e) };
   } finally { await client.close().catch(() => {}); }
@@ -48,4 +49,4 @@ for (const [who, c] of Object.entries(configs)) {
 const shown = JSON.stringify(results, null, 2).split(path.resolve(dir)).join('<app>');
 console.log(shown);
 if (out) fs.writeFileSync(out, shown + '\n');
-if (Object.values(results.agents).some((a) => !a.sawComment)) process.exitCode = 1;
+if (Object.values(results.agents).some((a) => !a.sawComment || a.version !== version)) process.exitCode = 1;
