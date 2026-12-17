@@ -1,0 +1,23 @@
+/* the conversation about the open case, at its right; on a phone, over the toolbar */
+.talk { position: absolute; top: 72px; right: var(--pr-space-4); z-index: 3; display: flex; flex-direction: column; gap: var(--pr-space-4); box-sizing: border-box; width: 320px; max-height: calc(100% - 72px - 76px); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--pr-border-strong) transparent; padding: var(--pr-space-4); border-radius: var(--pr-radius-panel); background: var(--pr-surface-raised); box-shadow: 0 0 0 1px var(--pr-border), var(--pr-shadow-raised); font-size: 14px; line-height: 20px; user-select: text; -webkit-user-select: text; }
+.talk:focus-visible { outline: 2px solid var(--pr-focus); outline-offset: 2px; }
+.talk p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.first { padding-bottom: var(--pr-space-3); border-bottom: 1px solid var(--pr-border); }
+.list { display: flex; flex-direction: column; gap: var(--pr-space-4); margin: 0; padding: 0; list-style: none; }
+.list:empty { display: none; }
+.turn { display: flex; flex-direction: column; gap: var(--pr-space-3); }
+.agent { display: flex; flex-direction: column; gap: 2px; color: var(--pr-foreground); }
+.agent > span { color: var(--pr-text-secondary); font-size: 12px; font-weight: 500; line-height: 16px; }
+.mine { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding-left: var(--pr-space-8); }
+.bubble { display: flex; align-items: flex-start; gap: var(--pr-space-2); max-width: 100%; box-sizing: border-box; padding: var(--pr-space-2) var(--pr-space-3); border-radius: 16px 16px 4px 16px; background: color-mix(in oklab, var(--pr-foreground) 6%, transparent); }
+.turn[data-active] .bubble { background: var(--pr-accent-subtle); }
+.n { display: flex; flex: none; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 10px 10px 10px 4px; background: var(--pr-accent); color: var(--pr-accent-foreground); font: inherit; font-size: 12px; font-weight: 600; line-height: 18px; font-variant-numeric: tabular-nums; cursor: pointer; }
+.n[data-status="read"] { background: var(--pr-surface-raised); color: var(--pr-info); box-shadow: inset 0 0 0 2px var(--pr-info); }
+.n[data-status="resolved"] { background: var(--pr-success); color: var(--pr-ink-inverse); }
+.n:focus-visible { outline: 2px solid var(--pr-focus); outline-offset: 2px; }
+.under { display: flex; align-items: center; gap: var(--pr-space-1); color: var(--pr-text-secondary); font-size: 12px; line-height: 16px; }
+.under > div { margin-right: -8px; padding: 0; }
+
+@media (max-width: 640px) {
+  .talk { top: auto; right: var(--pr-space-3); bottom: 72px; left: var(--pr-space-3); width: auto; max-height: 30%; padding: var(--pr-space-3); }
+}

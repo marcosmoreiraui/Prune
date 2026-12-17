@@ -1,0 +1,94 @@
+/* prune's toolbar on the app and comments on the screen */
+/* bottom right: the select mode's hint and the toolbar, with the pins that have no spot on the screen */
+.corner { position: fixed; right: 16px; bottom: 16px; z-index: 30; display: flex; align-items: center; gap: var(--pr-space-2); pointer-events: none; }
+.hint { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 16px; background: var(--pr-surface-raised); color: var(--pr-text-secondary); box-shadow: 0 0 0 1px var(--pr-border), var(--pr-shadow-raised); font-size: 14px; font-weight: 500; line-height: 20px; white-space: nowrap; pointer-events: none; transition: opacity var(--pr-duration-fast) var(--pr-ease-enter); }
+@starting-style { .hint { opacity: 0; } }
+/* the toolbar hidden: a handle that says whose it is, to show it again */
+.handle { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-width: 64px; height: 44px; padding: 0 16px; border-radius: 16px; background: var(--pr-surface-raised); color: var(--pr-text-secondary); box-shadow: 0 0 0 1px var(--pr-border), var(--pr-shadow-raised); font-size: 14px; font-weight: 600; line-height: 20px; cursor: pointer; pointer-events: auto; transition: color var(--pr-duration-instant) ease, background-color var(--pr-duration-instant) ease, transform var(--pr-duration-instant) var(--pr-ease-standard); }
+/* prune can't run on this page's React: said in words in the toolbar */
+.cantRun { padding: 0 var(--pr-space-2) 0 var(--pr-space-3); color: var(--pr-text-secondary); font-size: 13px; font-weight: 500; line-height: 18px; white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .handle:hover { color: var(--pr-foreground); background: color-mix(in oklab, var(--pr-foreground) 4%, var(--pr-surface-raised)); } }
+.handle:active { transform: scale(.97); background: color-mix(in oklab, var(--pr-foreground) 8%, var(--pr-surface-raised)); }
+.handle:focus-visible { outline: 2px solid var(--pr-focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .handle:active { transform: none; } .hint { transition: none; } }
+/* prune's server restarted and lost comments only this page still has */
+.lostNotice { display: inline-flex; align-items: center; gap: var(--pr-space-1); min-height: 44px; padding: 4px 4px 4px 16px; border-radius: 16px; background: var(--pr-surface-raised); color: var(--pr-foreground); box-shadow: 0 0 0 1px var(--pr-border), var(--pr-shadow-raised); font-size: 13px; line-height: 18px; pointer-events: auto; }
+
+/* comment mode: prune's layer takes the pointer, the app gets no event */
+.layer { position: fixed; inset: 0; z-index: 1; pointer-events: auto; cursor: crosshair; outline: none; }
+/* the whole screen picked: an inset line on the window's edge */
+.screenOutline { position: fixed; inset: 0; z-index: 10; box-shadow: inset 0 0 0 2px var(--pr-accent); pointer-events: none; }
+.pins { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+.pins > button { pointer-events: auto; }
+.composerLayer { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
+.composerLayer > * { pointer-events: auto; }
+
+/* a pin opened: its text, where, and what the agent did */
+.card { position: fixed; z-index: 40; display: flex; flex-direction: column; gap: var(--pr-space-1); width: 288px; max-height: var(--room, none); overflow-y: auto; padding: var(--pr-space-3); border-radius: var(--pr-radius-floating); background: var(--pr-surface-raised); box-shadow: 0 0 0 1px var(--pr-border), var(--pr-shadow-floating); pointer-events: auto; transition: opacity var(--pr-duration-fast) var(--pr-ease-enter); }
+@starting-style { .card { opacity: 0; } }
+.cardText { margin: 0 0 var(--pr-space-1); color: var(--pr-foreground); font-size: 14px; line-height: 20px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cardMeta { margin: 0; overflow: hidden; color: var(--pr-text-secondary); font-size: 12px; line-height: 16px; text-overflow: ellipsis; overflow-wrap: anywhere; }
+.cardMeta[data-status="resolved"] { color: var(--pr-success); font-weight: 500; }
+.card:focus { outline: none; }
+.cardActions { display: flex; justify-content: flex-end; margin-top: var(--pr-space-1); }
+/* in the card, 8 px from the status line (the card's gap and this margin): the actions' own top padding is for a list item */
+.cardActions > div { padding-top: 0; }
+/* Comments (n): every comment, by screen, above the toolbar */
+.list { position: fixed; right: 16px; z-index: 40; display: flex; flex-direction: column; gap: var(--pr-space-3); width: 360px; max-height: min(560px, var(--room)); padding: var(--pr-space-2); border-radius: var(--pr-radius-floating); background: var(--pr-surface-raised); box-shadow: 0 0 0 1px var(--pr-border), var(--pr-shadow-floating); pointer-events: auto; transition: opacity var(--pr-duration-fast) var(--pr-ease-enter); }
+/* no fade when it has tabs: a tab picked mounts the other panel, and it must not blink */
+@starting-style { .list:not(:has([role="tablist"])) { opacity: 0; } }
+.list:focus { outline: none; }
+.list > ul { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-top: var(--pr-space-1); }
+.listActions { display: flex; gap: var(--pr-space-2); padding: var(--pr-space-2) var(--pr-space-1) 0; box-shadow: inset 0 1px 0 var(--pr-border-subtle); }
+@media (prefers-reduced-motion: reduce) { .card, .list { transition: none; } }
+
+/* the review of a change: a tab of the panel of comments, its dot when a new one arrived, and its list */
+/* the panel's tabs, Comments and Changes, when there is a review */
+/* with tabs both panels are as tall, so the tabs stay put from one to the other; what doesn't fit scrolls inside */
+.list:has([role="tablist"]), .changesPanel:has([role="tablist"]) { height: min(480px, var(--room)); }
+/* and what is under them starts at the same place */
+.list:has([role="tablist"]) { gap: var(--pr-space-2); }
+.list:has([role="tablist"]) > ul { padding-top: 0; }
+/* the list is cut at its actions' line, and shows it goes on */
+.list > ul, .changesPanel { scrollbar-width: thin; scrollbar-color: var(--pr-border-strong) transparent; }
+.list > ul { margin-bottom: calc(-1 * var(--pr-space-3)); }
+.list:has([role="tablist"]) > ul { margin-bottom: calc(-1 * var(--pr-space-2)); }
+/* the same place in both panels (both have padding 8); on top while Changes scrolls */
+.tabs { position: sticky; top: calc(-1 * var(--pr-space-2)); z-index: 1; display: flex; flex: none; gap: var(--pr-space-1); margin-top: calc(-1 * var(--pr-space-2)); padding: var(--pr-space-2) 0; background: var(--pr-surface-raised); box-shadow: inset 0 -1px 0 var(--pr-border-subtle); }
+.tab { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--pr-text-secondary); font-family: var(--pr-font-ui); font-size: 13px; font-weight: 500; line-height: 18px; cursor: default; outline: none; transition: background-color var(--pr-duration-instant) ease, color var(--pr-duration-instant) ease; }
+@media (hover: hover) and (pointer: fine) { .tab:hover:not([aria-selected="true"]) { color: var(--pr-foreground); background: color-mix(in oklab, var(--pr-foreground) 4%, transparent); } }
+/* selected reads stronger than a hover (surface-muted was 1.02:1 on surface-raised) */
+.tab[aria-selected="true"] { color: var(--pr-foreground); background: color-mix(in oklab, var(--pr-foreground) 7%, transparent); }
+.tab:focus-visible { outline: 2px solid var(--pr-focus); outline-offset: 0; }
+.tabDot { width: 6px; height: 6px; border-radius: 50%; background: var(--pr-accent); }
+/* the dot sits on the inbox's icon */
+.inbox { position: relative; display: inline-flex; flex: none; }
+.changesDot { position: absolute; top: -2px; right: -2px; width: 6px; height: 6px; border-radius: 50%; background: var(--pr-accent); box-shadow: 0 0 0 2px var(--pr-surface-raised); pointer-events: none; }
+.changesPanel { position: fixed; right: 16px; z-index: 40; display: flex; flex-direction: column; gap: var(--pr-space-2); width: 360px; max-height: min(480px, var(--room)); overflow: auto; padding: var(--pr-space-2); border-radius: var(--pr-radius-floating); background: var(--pr-surface-raised); box-shadow: 0 0 0 1px var(--pr-border), var(--pr-shadow-floating); pointer-events: auto; transition: opacity var(--pr-duration-fast) var(--pr-ease-enter); }
+@starting-style { .changesPanel:not(:has([role="tablist"])) { opacity: 0; } }
+.changesPanel:focus { outline: none; }
+.changesPanel > .changesCases { align-self: stretch; margin: 0 var(--pr-space-2) var(--pr-space-1); }
+.changesList { display: flex; flex-direction: column; gap: var(--pr-space-1); margin: 0; padding: 0; list-style: none; }
+.changesList[hidden] { display: none; }
+.changesFold { display: flex; align-items: center; gap: var(--pr-space-1); min-height: 32px; padding: 0 var(--pr-space-2); border: 0; border-radius: 8px; background: none; color: var(--pr-text-secondary); font: inherit; font-size: 13px; line-height: 18px; text-align: left; cursor: pointer; transition: background var(--pr-duration-instant) ease, color var(--pr-duration-instant) ease; }
+.changesFold:active { background: color-mix(in oklab, var(--pr-foreground) 8%, transparent); }
+.changesFold svg { width: 16px; height: 16px; transition: transform var(--pr-duration-fast) var(--pr-ease-enter); }
+@media (prefers-reduced-motion: reduce) { .changesFold svg { transition: none; } }
+.changesFold[aria-expanded="true"] svg { transform: rotate(90deg); }
+.changesFold:focus-visible { outline: 2px solid var(--pr-focus); outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) { .changesFold:hover { color: var(--pr-foreground); } .changesFold:hover:not(:active) { background: color-mix(in oklab, var(--pr-foreground) 4%, transparent); } }
+.changesTitle { margin: 0; padding: 0 var(--pr-space-2); color: var(--pr-text-secondary); font-size: 13px; font-weight: 600; line-height: 18px; }
+.changesItem { display: flex; flex-direction: column; gap: 2px; padding: var(--pr-space-2); border-radius: 12px; }
+.changesNotHere { margin-top: 4px; }
+.changesName { margin: 0; color: var(--pr-foreground); font-size: 14px; font-weight: 500; line-height: 20px; overflow-wrap: anywhere; }
+.changesOpen { display: flex; align-items: center; justify-content: space-between; gap: var(--pr-space-2); margin: calc(-1 * var(--pr-space-2)) calc(-1 * var(--pr-space-2)) 0; padding: var(--pr-space-2); border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+/* the name and its detail, both inside the button: its hover and focus ring hold the whole entry */
+.changesText { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.changesText > .cardMeta { display: block; }
+@media (hover: hover) and (pointer: fine) { .changesOpen:hover { background: color-mix(in oklab, var(--pr-foreground) 7%, transparent); } }
+.changesOpen:active { background: color-mix(in oklab, var(--pr-foreground) 11%, transparent); }
+.changesOpen:focus-visible { outline: 2px solid var(--pr-focus); outline-offset: -2px; }
+.changesChevron { flex: none; width: 16px; height: 16px; color: var(--pr-text-secondary); }
+.changesLink { color: var(--pr-accent); font-size: 12px; line-height: 16px; text-decoration: none; }
+.changesLink:hover { text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { .changesPanel { transition: none; } }

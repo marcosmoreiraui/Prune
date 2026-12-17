@@ -1,0 +1,45 @@
+/* IconButton, Kbd and small buttons */
+.iconButton { display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--pr-control-height-md); height: var(--pr-control-height-md); padding: 0; border: 0; border-radius: var(--pr-radius-control); background: transparent; color: var(--pr-text-secondary); cursor: default; outline: none; transition: background-color var(--pr-duration-instant) ease, color var(--pr-duration-instant) ease, transform var(--pr-duration-instant) var(--pr-ease-standard); }
+.iconButton[data-size="sm"] { width: var(--pr-control-height-sm); height: var(--pr-control-height-sm); }
+.iconButton svg { width: 18px; height: 18px; stroke-width: 1.75; }
+@media (hover: hover) and (pointer: fine) { .iconButton:hover:not(:disabled):not([aria-pressed="true"]):not([aria-disabled="true"]) { background: var(--pr-surface-muted); color: var(--pr-foreground); } }
+.iconButton:active:not(:disabled):not([aria-pressed="true"]):not([aria-disabled="true"]) { background: var(--pr-hover-strong); color: var(--pr-foreground); transform: scale(.97); }
+.iconButton[data-trigger]:active { transform: none; }
+.iconButton[data-state="open"] { background: var(--pr-surface-muted); color: var(--pr-foreground); }
+.iconButton[aria-pressed="true"] { background: var(--pr-accent); color: var(--pr-accent-foreground); }
+/* off, and still reached with Tab: the ring keeps its strength */
+.iconButton[aria-disabled="true"] svg { opacity: .5; }
+.iconButton:focus-visible { outline: 2px solid var(--pr-focus); outline-offset: 2px; }
+.iconButton:disabled { color: var(--pr-text-muted); }
+
+.button { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: var(--pr-space-2); height: var(--pr-control-height-sm); padding: 0 var(--pr-space-3); border: 0; border-radius: var(--pr-radius-control); font-size: 14px; font-weight: 500; line-height: 20px; white-space: nowrap; cursor: default; outline: none; transition: background-color var(--pr-duration-instant) ease, color var(--pr-duration-instant) ease, opacity var(--pr-duration-instant) ease, transform var(--pr-duration-instant) var(--pr-ease-standard); }
+.button svg { width: 18px; height: 18px; stroke-width: 1.75; flex: none; }
+.button[data-size="md"] { height: var(--pr-control-height-md); padding: 0 var(--pr-space-3); }
+.button[data-size="md"][data-trigger] { padding: 0 var(--pr-space-2); }
+.button[data-size="xs"] { height: var(--pr-control-height-xs); padding: 0 var(--pr-space-2); font-size: 13px; line-height: 18px; }
+.button:focus-visible { outline: 2px solid var(--pr-focus); outline-offset: 2px; }
+.button:active:not(:disabled) { transform: scale(.97); }
+.button[data-trigger]:active, .button[data-trigger][data-state="open"] { transform: none; }
+.button[data-trigger][data-state="open"] { background: var(--pr-surface-muted); color: var(--pr-foreground); }
+.button[data-wide]:active:not(:disabled) { transform: scale(.985); }
+.ghost { background: transparent; color: var(--pr-text-secondary); }
+@media (hover: hover) and (pointer: fine) { .ghost:hover:not(:disabled) { background: var(--pr-surface-muted); color: var(--pr-foreground); } }
+.ghost:active:not(:disabled) { background: var(--pr-hover-strong); color: var(--pr-foreground); }
+.ghost:disabled { color: var(--pr-text-muted); }
+.secondary { background: var(--pr-surface); color: var(--pr-foreground); box-shadow: 0 0 0 1px var(--pr-border); }
+@media (hover: hover) and (pointer: fine) { .secondary:hover:not(:disabled) { background: var(--pr-surface-muted); box-shadow: 0 0 0 1px var(--pr-border), var(--pr-shadow-resting); } }
+.secondary:active:not(:disabled) { background: var(--pr-hover-strong); }
+.secondary:disabled { background: var(--pr-surface-muted); color: var(--pr-text-muted); }
+.accent { background: var(--pr-accent); color: var(--pr-accent-foreground); }
+@media (hover: hover) and (pointer: fine) { .accent:hover:not(:disabled, [aria-disabled="true"]) { opacity: .91; } }
+.accent:active:not(:disabled, [aria-disabled="true"]) { opacity: .84; }
+.accent:disabled { opacity: .52; }
+
+.kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: var(--pr-radius-xs); background: color-mix(in oklab, currentColor 16%, transparent); font-family: var(--pr-font-code); font-size: 12px; line-height: 18px; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.accent .kbd { color: inherit; opacity: .72; }
+.button:not(.accent) .kbd { color: var(--pr-text-muted); background: transparent; padding: 0; font-family: var(--pr-font-ui); font-size: 13px; }
+.tooltipLabel { display: inline-flex; align-items: center; gap: var(--pr-space-2); }
+/* a line that reads in both themes: --pr-border is 1.16:1 on surface-raised in dark */
+.separator { flex: none; width: 1px; height: 20px; margin: 0 var(--pr-space-1); background: color-mix(in oklab, var(--pr-foreground) 12%, transparent); }
+
+@media (prefers-reduced-motion: reduce) { .iconButton, .button { transition: background-color var(--pr-duration-instant) ease, color var(--pr-duration-instant) ease; } .iconButton:active, .button:active { transform: none !important; } }

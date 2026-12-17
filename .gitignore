@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+.env
+.env.*
+!.env.example
+stage-a/**/out/
+.prune/
+
+# fake library and React types for the props checker tests
+!stage-a/test/fixtures/**/node_modules/
+
+# the package built from stage-a (package/scripts/pack.mjs)
+/package/server/
+/package/out/
+/package/THIRD-PARTY-LICENSES.md
+/package/cases/kit/parser.cjs
+# the React 18 folders may be links to another checkout's install (a symlink is not a folder for `node_modules/`)
+stage-a/react-versions/*/node_modules
+stage-a/.vitest/

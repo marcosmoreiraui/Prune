@@ -1,0 +1,104 @@
+/* The cases of a review, on a canvas. */
+.screen { position: fixed; inset: 0; z-index: 30; background: var(--pr-canvas); pointer-events: auto; outline: none; transition: opacity var(--pr-duration-fast) var(--pr-ease-enter); }
+@starting-style { .screen { opacity: 0; } }
+.screen[data-covered] { z-index: -1; opacity: 0; pointer-events: none; }
+/* prune's bar, as on a component's page: over the cases wherever they are */
+.top { position: absolute; top: 0; right: 0; left: 0; z-index: 4; box-sizing: border-box; height: 52px; }
+.pager { display: flex; flex: none; align-items: center; }
+.pager button { font-variant-numeric: tabular-nums; }
+.pager button:focus-visible { outline-offset: 0; }
+/* as wide as the last one: «Previous» stays under the pointer */
+.ofAll { text-align: center; }
+.ofAll::after { content: attr(data-most); display: block; overflow: hidden; height: 0; visibility: hidden; }
+.old { position: absolute; bottom: 76px; left: 50%; z-index: 3; width: max-content; max-width: min(560px, calc(100% - 32px)); box-sizing: border-box; padding: var(--pr-space-2) var(--pr-space-2) var(--pr-space-2) var(--pr-space-3); border-radius: var(--pr-radius-floating); background: var(--pr-surface-raised); box-shadow: 0 0 0 1px var(--pr-border), var(--pr-shadow-raised); transform: translateX(-50%); }
+.oldLine { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pr-space-2) var(--pr-space-3); font-size: 13px; line-height: 18px; pointer-events: auto; }
+/* the buttons stay on the window however long the error is */
+.oldLine .code { flex-basis: 100%; max-height: 72px; overflow: auto; overscroll-behavior: contain; }
+.said { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); white-space: nowrap; }
+
+/* clip, not hidden: a focus inside can not scroll it */
+.canvas { position: absolute; inset: 0; overflow: clip; touch-action: none; user-select: none; -webkit-user-select: none; cursor: default; }
+.canvas[hidden] { display: none; }
+.canvas[data-dragging], .canvas[data-dragging] * { cursor: grabbing; }
+/* --k is the zoom: what is prune's (names, rings, corners) keeps its size on the window */
+.world { --k: 1; position: absolute; top: 0; left: 0; width: 0; height: 0; transform-origin: 0 0; }
+/* its document is already loading; an empty card would look like a case */
+.world[data-waiting] { visibility: hidden; }
+.cards { margin: 0; padding: 0; list-style: none; }
+.card { position: absolute; }
+.hit { position: absolute; inset: 0; z-index: 2; width: 100%; padding: 0; border: 0; background: none; cursor: default; outline: none; touch-action: none; }
+.thumb { position: absolute; inset: 0; overflow: hidden; border-radius: calc(8px / var(--k)); background: var(--pr-surface); box-shadow: 0 0 0 calc(1px / var(--k)) var(--pr-border); }
+@media (hover: hover) and (pointer: fine) { .hit:hover + .thumb { box-shadow: 0 0 0 calc(1px / var(--k)) var(--pr-accent); } }
+/* picked, and the one whose buttons work */
+.hit:focus + .thumb { box-shadow: 0 0 0 calc(2px / var(--k)) var(--pr-accent); }
+.hit:focus-visible + .thumb { outline: calc(2px / var(--k)) solid var(--pr-focus); outline-offset: calc(4px / var(--k)); }
+.card[data-one] .label { background: var(--pr-canvas); }
+.card[data-one] { z-index: 1; }
+/* its button can be wider than the case: over the next one's layer too */
+.card[data-chosen] { z-index: 4; }
+.card[data-one] .thumb { box-shadow: 0 0 0 calc(3px / var(--k)) var(--pr-accent); }
+.stage { position: absolute; top: 0; left: 0; opacity: 0; transition: opacity var(--pr-duration-fast) ease; }
+.stage[data-drawn] { opacity: 1; }
+/* where the list of the cases is read again */
+.probe { position: absolute; top: 0; left: 0; z-index: -1; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+/* over its case, at the same size whatever the zoom */
+.label { position: absolute; bottom: 100%; left: 0; box-sizing: border-box; padding-bottom: var(--pr-space-2); transform: scale(calc(1 / var(--k))); transform-origin: 0 100%; }
+.name { display: flex; align-items: baseline; gap: 6px; margin: 0; color: var(--pr-text-secondary); font-size: 13px; font-weight: 400; line-height: 20px; outline: none; }
+.nameText { display: -webkit-box; overflow: hidden; overflow-wrap: break-word; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+/* beside an open case: there is room for one line under the bar */
+.nameText[data-line] { -webkit-line-clamp: 1; }
+.card[data-unseen] .name { color: var(--pr-foreground); font-weight: 500; }
+h3.name { display: block; overflow: hidden; color: var(--pr-accent-strong); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.groupName { position: absolute; margin: 0; box-sizing: border-box; overflow: hidden; color: var(--pr-foreground); font-size: 20px; font-weight: 600; line-height: 28px; text-overflow: ellipsis; white-space: nowrap; transform: translateY(-100%) scale(calc(1 / var(--k))); transform-origin: 0 100%; pointer-events: none; }
+.dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--pr-accent); transform: translateY(-2px); }
+.notesCount { display: inline-flex; align-items: center; gap: 3px; margin-right: 6px; color: var(--pr-text-secondary); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.notesCount svg { width: 12px; height: 12px; }
+.meta { overflow: hidden; margin: 0; color: var(--pr-text-secondary); font-size: 12px; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
+.changed { margin-right: 6px; color: var(--pr-accent-strong); font-weight: 500; }
+.wait { color: var(--pr-text-secondary); }
+
+/* what goes in a case's place when it can't be drawn */
+.reason { user-select: text; -webkit-user-select: text; position: absolute; inset: 0; display: flex; flex-direction: column; gap: var(--pr-space-2); overflow: auto; overscroll-behavior: contain; padding: var(--pr-space-8); color: var(--pr-text-secondary); font-size: 14px; line-height: 16px; }
+.ask { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pr-space-2); flex: none; font-size: 13px; line-height: 18px; }
+.ask button[aria-disabled="true"] { background: transparent; box-shadow: none; color: var(--pr-text-secondary); transform: none; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--pr-space-2); }
+.reason > strong { color: var(--pr-foreground); font-size: 16px; font-weight: 500; line-height: 24px; }
+.code { font-family: var(--pr-font-code); font-size: 12px; line-height: 18px; letter-spacing: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.reason .code { display: block; overflow: hidden; }
+.stop { position: absolute; max-height: calc(100% - 120px); overflow: auto; overscroll-behavior: contain; top: 88px; left: var(--pr-space-8); display: flex; flex-direction: column; align-items: flex-start; gap: var(--pr-space-3); max-width: min(640px, calc(100% - 64px)); }
+.stop p { margin: 0; }
+
+/* what the open case lacks, in its conversation */
+.notes { display: flex; flex-direction: column; align-items: flex-start; gap: var(--pr-space-3); }
+.note { display: flex; flex-direction: column; gap: 2px; max-width: 100%; color: var(--pr-text-secondary); font-size: 13px; line-height: 18px; }
+.note .code { color: var(--pr-foreground); }
+
+.dockRow { position: absolute; right: 0; bottom: var(--pr-space-4); left: 0; z-index: 4; display: flex; justify-content: center; pointer-events: none; }
+.dock { flex: none; }
+
+/* a tool is on: over the case, which gets no event */
+.aim { position: absolute; inset: 0; z-index: 3; cursor: crosshair; touch-action: none; }
+.outline { position: absolute; z-index: 3; box-shadow: 0 0 0 calc(2px / var(--k)) var(--pr-accent); pointer-events: none; }
+.outline > span, .outline > button { position: absolute; bottom: 100%; left: 0; padding: 2px 6px; border-radius: 6px; background: var(--pr-accent); color: var(--pr-accent-foreground); font-size: 12px; font-weight: 500; line-height: 16px; white-space: nowrap; max-width: min(300px, calc(100vw - 16px)); overflow: hidden; text-overflow: ellipsis; transform: scale(calc(1 / var(--k))) translate(-2px, -2px); transform-origin: 0 100%; }
+/* at the case's top its name is there: inside */
+.outline[data-hover] { box-shadow: 0 0 0 calc(1px / var(--k)) var(--pr-accent); }
+.outline > button { z-index: 1; padding: 4px 8px; border: 0; cursor: pointer; pointer-events: auto; transition: filter var(--pr-duration-instant) ease; }
+@media (hover: hover) and (pointer: fine) { .outline > button:hover { filter: brightness(.92); } }
+.outline > button:active { filter: brightness(.84); }
+.outline > button:focus-visible { outline: 2px solid var(--pr-focus); outline-offset: 2px; }
+.outline > span[data-in], .outline > button[data-in] { top: 0; bottom: auto; transform: scale(calc(1 / var(--k))) translate(4px, 4px); transform-origin: 0 0; }
+.outline[data-off] { box-shadow: 0 0 0 calc(1px / var(--k)) oklch(55% 0 0); }
+.outline[data-off] > span { background: var(--pr-foreground); color: var(--pr-ink-inverse); }
+.pin { position: absolute; z-index: 4; width: 0; height: 0; transform: scale(calc(1 / var(--k))); transform-origin: 0 0; }
+.name > button { all: unset; cursor: pointer; }
+.name > button:focus-visible { outline: 2px solid var(--pr-focus); outline-offset: 2px; border-radius: 2px; }
+.holder { position: absolute; top: 0; left: 0; z-index: 5; width: 0; height: 0; }
+.undo.undoHigh { bottom: 128px; }
+.undo { position: absolute; bottom: 76px; left: 50%; z-index: 5; transform: translateX(-50%); }
+
+@media (max-width: 640px) {
+  .pager svg:has(+ .ofAll) { display: none; }
+  .undoOver { bottom: calc(30% + 80px); }
+  .stop { left: var(--pr-space-4); max-width: calc(100% - 32px); }
+}
+@media (prefers-reduced-motion: reduce) { .screen, .stage { transition-duration: var(--pr-duration-instant); } }

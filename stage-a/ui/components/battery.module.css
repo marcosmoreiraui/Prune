@@ -1,0 +1,239 @@
+/* Battery screen */
+/* the page is a window over the app, not the whole screen: the app
+   shows around it, dimmed, so it reads as something that closes; a click there closes it */
+.backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); pointer-events: auto; overscroll-behavior: contain; transition: opacity var(--pr-duration-fast) var(--pr-ease-enter); }
+@starting-style { .backdrop { opacity: 0; } }
+/* the border strong enough to set it off a dark app, where dimming shows nothing */
+.screen { position: fixed; inset: var(--pr-space-8); overflow: hidden; border-radius: var(--pr-radius-panel); box-shadow: var(--pr-shadow-floating), 0 0 0 1px var(--pr-border-strong); transform-origin: center; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 52px minmax(0, 1fr); background: var(--pr-canvas); pointer-events: auto; transition: opacity var(--pr-duration-fast) var(--pr-ease-enter), transform var(--pr-duration-fast) var(--pr-ease-enter); }
+@starting-style { .screen:not([data-keyboard]) { opacity: 0; transform: scale(0.985); } }
+@media (max-width: 640px) { .screen { inset: var(--pr-space-3); border-radius: var(--pr-radius-control); } }
+.topbar { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--pr-space-2); min-width: 0; padding: 0 var(--pr-space-2) 0 var(--pr-space-4); background: var(--pr-background); box-shadow: inset 0 -1px 0 var(--pr-border); }
+.title { flex: none; margin: 0; font-size: inherit; font-weight: 600; line-height: inherit; }
+/* with a note beside it, a long name gives way to it */
+.title:has(+ .titleNote) { flex: 0 1 auto; overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
+.titleNote { flex: 0 3 auto; overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; color: var(--pr-text-secondary); font-size: 13px; line-height: 18px; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+/* the page's sections, to go to one: quiet text, the one in view in the foreground */
+.sections { display: flex; flex: 0 8 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; gap: var(--pr-space-1); }
+.sections::-webkit-scrollbar { display: none; }
+/* sections that don't fit fade out at the edge where there are more */
+.sections[data-more-end] { mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
+.sections[data-more-start] { mask-image: linear-gradient(to right, transparent, #000 24px); }
+.sections[data-more-start][data-more-end] { mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
+.sections .sectionLink { color: var(--pr-text-secondary); font-weight: 400; }
+/* colour only: a heavier weight would widen the link and move its neighbours while the page scrolls (ux) */
+.sections .sectionLink[aria-current] { color: var(--pr-foreground); }
+/* at least 120 px: the sections give way first (the file was cut to nothing beside a long bar) */
+.file { display: flex; flex: 0 1 auto; min-width: 120px; overflow: hidden; white-space: nowrap; color: var(--pr-text-secondary); font-family: var(--pr-font-code); font-size: 13px; line-height: 18px; letter-spacing: 0; }
+/* cut in the middle: the folders end in «…», the file's name stays whole */
+.fileDir { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.fileBase { flex: none; }
+.spacer { flex: 1 1 auto; }
+
+.screen[data-panel] { grid-template-columns: minmax(0, 1fr) 320px; }
+.view { position: relative; min-height: 0; min-width: 0; }
+/* the scrollbar's room is kept from the start, so the page's width does not change when it grows past the view */
+.viewport { position: absolute; inset: 0; overflow: auto; scrollbar-gutter: stable; overflow-anchor: none; overscroll-behavior: contain; outline: none; cursor: default; }
+/* the documentation page: a centred column that scrolls; wider grids scroll sideways with it */
+/* what a scrolled grid leaves past the column is cut, not scrolled to by the page */
+.page { position: relative; margin: 0 auto; overflow-x: clip; }
+.viewport[data-tool="comment"] { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M12 1.5a10.5 10.5 0 0 1 10.5 10.5A10.5 10.5 0 0 1 12 22.5H4.5a3 3 0 0 1-3-3V12A10.5 10.5 0 0 1 12 1.5z' fill='%230562ef' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E") 1 23, crosshair; }
+.layer { position: absolute; top: 0; left: 0; }
+.overlay { position: absolute; inset: 0; pointer-events: none; }
+.overlay > * { pointer-events: auto; }
+
+.familyTitle { position: absolute; display: flex; align-items: baseline; gap: var(--pr-space-2); white-space: nowrap; font-weight: 500; }
+.count { color: var(--pr-text-secondary); font-size: 13px; line-height: 18px; letter-spacing: 0; font-variant-numeric: tabular-nums; font-weight: 400; }
+
+.frameTitle { position: absolute; display: flex; gap: var(--pr-space-1); max-width: 100%; overflow: hidden; color: var(--pr-text-secondary); font-size: 13px; line-height: 20px; letter-spacing: 0; white-space: nowrap; pointer-events: none !important; }
+.frameTitle[data-selected] { color: var(--pr-accent-strong); font-weight: 500; }
+.frameTitleText { overflow: hidden; text-overflow: ellipsis; }
+.frameMeta { color: var(--pr-text-secondary); font-variant-numeric: tabular-nums; }
+.frame { position: absolute; background: transparent; }
+/* a section of the page: one box holds its examples (the examples themselves have no border) */
+.box { position: absolute; border-radius: var(--pr-radius-sm); background: var(--pr-surface); box-shadow: 0 0 0 1px var(--pr-border); }
+.frame[data-hover] { box-shadow: 0 0 0 1px var(--pr-accent); }
+.frame[data-selected] { box-shadow: 0 0 0 2px var(--pr-accent); }
+.frame:focus-visible { outline: 2px solid var(--pr-focus); outline-offset: 4px; }
+.frameBody { position: absolute; inset: 0; transition: opacity var(--pr-duration-fast) ease; }
+/* a big case shown smaller: a click shows it whole */
+/* a section shown smaller: its «NN %» after the title is a quiet button, full size and back (ux, like a zoom readout) */
+.sectionNote { padding: 2px var(--pr-space-1); border: 0; border-radius: var(--pr-radius-xs); background: none; color: var(--pr-text-secondary); font: inherit; font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums; cursor: pointer; pointer-events: auto; }
+.sectionAside { color: var(--pr-text-secondary); font-size: 13px; font-weight: 400; line-height: 20px; letter-spacing: 0; }
+.sectionNote:hover { background: var(--pr-hover-strong); color: var(--pr-foreground); }
+.sectionNote:focus-visible { outline: 2px solid var(--pr-focus); outline-offset: 2px; }
+.frame[data-state="building"] .frameBody { opacity: 0; }
+/* a case drawn again at another width: the drawing there is stays in view until the new one takes its place at once */
+.frameBody:has(> iframe[data-shown]) > iframe:not([data-shown]) { opacity: 0; }
+/* a case prune couldn't draw: its message alone, never over what was left of the case */
+.frame[data-state="unavailable"] .frameBody { opacity: 0; }
+.frameState { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: var(--pr-space-2); color: var(--pr-text-secondary); font-size: 13px; line-height: 20px; letter-spacing: 0; text-align: center; }
+/* the page still settling: a note over the page's top right, that takes no pointer */
+.loadingNote { position: absolute; top: var(--pr-space-3); right: var(--pr-space-4); z-index: 30; display: flex; align-items: center; gap: var(--pr-space-2); height: 32px; padding: 0 var(--pr-space-3); border-radius: 16px; background: var(--pr-surface-raised); box-shadow: 0 0 0 1px var(--pr-border); color: var(--pr-text-secondary); font-size: 13px; line-height: 18px; pointer-events: none; }
+.spinner { width: 12px; height: 12px; border: 1.5px solid var(--pr-border-strong); border-top-color: var(--pr-text-muted); border-radius: 50%; animation: spin 700ms linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.identical { position: absolute; }
+
+.pin { position: absolute; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: -28px 0 0 0; padding: 0; border: 0; border-radius: 14px 14px 14px 4px; background: var(--pr-accent); color: var(--pr-accent-foreground); box-shadow: var(--pr-shadow-raised); font-size: 12px; font-weight: 600; line-height: 18px; letter-spacing: .01em; font-variant-numeric: tabular-nums; cursor: default; transform-origin: 0 100%; transition: opacity var(--pr-duration-fast) var(--pr-ease-enter), transform var(--pr-duration-fast) var(--pr-ease-enter), box-shadow var(--pr-duration-instant) ease; }
+@starting-style { .pin { opacity: 0; transform: scale(.9); } }
+.pin[data-status="read"] { background: var(--pr-surface-raised); color: var(--pr-info); box-shadow: inset 0 0 0 2px var(--pr-info), var(--pr-shadow-raised); }
+.pin[data-status="resolved"] { background: var(--pr-success); color: var(--pr-ink-inverse); }
+@media (hover: hover) and (pointer: fine) { .pin:hover { box-shadow: 0 0 0 2px var(--pr-surface-raised), var(--pr-shadow-raised); } }
+.pin:active { transform: scale(.94); }
+.pin:focus-visible { outline: 2px solid var(--pr-focus); outline-offset: 2px; }
+.pin[data-active] { box-shadow: 0 0 0 2px var(--pr-surface-raised), 0 0 0 4px var(--pr-accent), var(--pr-shadow-raised); }
+@media (hover: hover) and (pointer: fine) { .pin[data-status="read"]:hover { box-shadow: inset 0 0 0 2px var(--pr-info), 0 0 0 2px var(--pr-surface-raised), var(--pr-shadow-raised); } }
+.pin[data-status="read"][data-active] { box-shadow: inset 0 0 0 2px var(--pr-info), 0 0 0 2px var(--pr-surface-raised), 0 0 0 4px var(--pr-accent), var(--pr-shadow-raised); }
+.target { position: absolute; pointer-events: none !important; box-shadow: inset 0 0 0 1px var(--pr-accent); }
+
+.composer { position: absolute; z-index: 40; display: flex; flex-direction: column; gap: var(--pr-space-2); width: 320px; padding: var(--pr-space-3); border-radius: var(--pr-radius-floating); background: var(--pr-surface-raised); box-shadow: 0 0 0 1px var(--pr-border), var(--pr-shadow-floating); transform-origin: 0 0; transition: opacity var(--pr-duration-fast) var(--pr-ease-enter), transform var(--pr-duration-fast) var(--pr-ease-enter); }
+@starting-style { .composer { opacity: 0; transform: scale(.97); } }
+.said { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); white-space: nowrap; }
+.destination { overflow: hidden; color: var(--pr-text-secondary); font-family: var(--pr-font-code); font-size: 12px; line-height: 18px; letter-spacing: 0; white-space: nowrap; text-overflow: ellipsis; }
+/* a request to the agent says what it asks for in the UI's letter, not the code's */
+.destination[data-request] { color: var(--pr-foreground); font-family: inherit; font-size: 13px; font-weight: 500; line-height: 20px; }
+/* the destination as a picker (a spot or the whole screen): the same line, with a chevron */
+.scope { display: flex; align-self: flex-start; align-items: center; gap: var(--pr-space-1); max-width: 100%; height: 24px; margin: -2px 0 -2px -6px; padding: 0 4px 0 6px; border: 0; border-radius: var(--pr-radius-xs); background: transparent; color: var(--pr-text-secondary); font-family: var(--pr-font-code); font-size: 12px; line-height: 18px; letter-spacing: 0; cursor: default; outline: none; transition: background-color var(--pr-duration-instant) ease, color var(--pr-duration-instant) ease; }
+.scope svg { width: 14px; height: 14px; stroke-width: 1.75; flex: none; }
+.scopeText { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+@media (hover: hover) and (pointer: fine) { .scope:hover { background: var(--pr-surface-muted); color: var(--pr-foreground); } }
+.scope[data-state="open"] { background: var(--pr-surface-muted); color: var(--pr-foreground); }
+.scope:focus-visible { outline: 2px solid var(--pr-focus); outline-offset: 0; }
+.textarea { display: block; width: 100%; min-height: 84px; max-height: 196px; padding: var(--pr-space-2) 12px; border: 0; border-radius: var(--pr-radius-control); background: var(--pr-surface); box-shadow: inset 0 0 0 1px var(--pr-border-strong); color: var(--pr-foreground); font-size: 14px; line-height: 20px; resize: none; outline: none; field-sizing: content; transition: box-shadow var(--pr-duration-instant) ease; }
+.textarea::placeholder { color: var(--pr-text-muted); }
+@media (hover: hover) and (pointer: fine) { .textarea:hover { box-shadow: inset 0 0 0 1px var(--pr-text-secondary); } }
+.textarea:focus { box-shadow: inset 0 0 0 1px var(--pr-accent); }
+.actions { display: flex; justify-content: flex-end; gap: var(--pr-space-2); }
+
+.panel { grid-row: 2; grid-column: 2; display: flex; flex-direction: column; min-height: 0; background: var(--pr-background); box-shadow: inset 1px 0 0 var(--pr-border); }
+.panelScroll { flex: 1 1 auto; min-height: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--pr-border-strong) transparent; }
+.section { padding: var(--pr-space-3) var(--pr-space-4); box-shadow: inset 0 -1px 0 var(--pr-border-subtle); }
+/* the comments' title, and «Hide pins» at its right */
+.panelHead { display: flex; align-items: center; justify-content: space-between; gap: var(--pr-space-2); margin: -4px 0 var(--pr-space-2); }
+.panelHead .sectionTitle { margin: 0; }
+/* a page pin's card: its comment, done and delete, as on the app's screen (ui/components/CommentList) */
+.pinCard { position: absolute; z-index: 40; display: flex; flex-direction: column; gap: var(--pr-space-1); width: 288px; padding: var(--pr-space-3); border-radius: var(--pr-radius-floating); background: var(--pr-surface-raised); box-shadow: 0 0 0 1px var(--pr-border), var(--pr-shadow-floating); transition: opacity var(--pr-duration-fast) var(--pr-ease-enter); }
+@starting-style { .pinCard { opacity: 0; } }
+.pinCard:focus { outline: none; }
+.pinCardActions { display: flex; justify-content: flex-end; margin-top: var(--pr-space-1); }
+.sectionTitle { display: flex; align-items: baseline; gap: var(--pr-space-2); margin: 0 0 var(--pr-space-2); font-size: 13px; font-weight: 500; color: var(--pr-text-secondary); line-height: 18px; letter-spacing: 0; }
+.caseName { font-weight: 600; }
+.caseDetail { color: var(--pr-text-secondary); }
+.code { color: var(--pr-text-secondary); font-family: var(--pr-font-code); font-size: 13px; line-height: 18px; letter-spacing: 0; overflow-wrap: anywhere; }
+.empty { color: var(--pr-text-secondary); font-size: 13px; line-height: 18px; letter-spacing: 0; }
+.list { display: flex; flex-direction: column; gap: var(--pr-space-1); margin: 0 calc(var(--pr-space-2) * -1); padding: 0; list-style: none; }
+.row { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: var(--pr-space-2); width: 100%; padding: var(--pr-space-2); border: 0; border-radius: var(--pr-radius-control); background: transparent; color: inherit; text-align: left; cursor: default; outline: none; transition: background-color var(--pr-duration-instant) ease; }
+@media (hover: hover) and (pointer: fine) { .row:hover { background: var(--pr-surface-muted); } }
+.row:focus-visible { outline: 2px solid var(--pr-focus); outline-offset: -2px; }
+.row[aria-current="true"] { background: var(--pr-accent-subtle); }
+.rowPin { display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 11px 11px 11px 4px; background: var(--pr-accent); color: var(--pr-accent-foreground); font-size: 12px; font-weight: 600; line-height: 18px; font-variant-numeric: tabular-nums; }
+.rowText { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.rowCase { grid-column: 2; color: var(--pr-text-secondary); font-size: 13px; line-height: 18px; letter-spacing: 0; }
+.footer { padding: var(--pr-space-3) var(--pr-space-4); box-shadow: inset 0 1px 0 var(--pr-border-subtle); }
+.footer > button { width: 100%; }
+.footer > .undo { display: flex; justify-content: space-between; margin-bottom: var(--pr-space-2); }
+.swap { display: inline-grid; }
+.swap > * { grid-area: 1 / 1; transition: opacity var(--pr-duration-fast) ease; }
+.swap > [data-hidden] { opacity: 0; }
+
+.dock { position: absolute; bottom: var(--pr-space-4); left: 0; z-index: 30; }
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop, .screen, .pin, .pinCard, .composer, .frameBody, .swap > * { transition: opacity var(--pr-duration-instant) linear; }
+  @starting-style { .screen:not([data-keyboard]), .pin, .composer { transform: none; } }
+  .spinner { animation-duration: 1.4s; }
+}
+
+.summary { position: absolute; display: flex; align-items: center; gap: 12px; color: var(--pr-text-secondary); font-size: 13px; line-height: 20px; letter-spacing: 0; white-space: nowrap; }
+.frameTitle { font-size: 13px; }
+
+.targetLabel { position: absolute; z-index: 20; display: inline-flex; align-items: center; gap: 8px; height: 24px; padding: 0 8px; border-radius: var(--pr-radius-xs); background: var(--pr-accent); color: var(--pr-accent-foreground); font-size: 13px; font-weight: 600; line-height: 18px; letter-spacing: 0; white-space: nowrap; pointer-events: none !important; }
+.targetHint { font-weight: 400; opacity: .8; }
+
+/* the page's grids: section titles, column and row headers, the tests under a frame */
+.gridHeader { position: absolute; display: flex; align-items: baseline; gap: var(--pr-space-2); overflow: hidden; color: var(--pr-text-secondary); font-size: 13px; line-height: 20px; letter-spacing: 0; white-space: nowrap; pointer-events: none !important; }
+.gridHeader[data-kind="group"] { color: var(--pr-foreground); font-size: 18px; font-weight: 600; line-height: 24px; }
+.rail { position: absolute; height: 14px; cursor: default; touch-action: none; }
+.rail::before { content: ""; position: absolute; left: 0; right: 0; top: 5px; height: 4px; border-radius: 2px; background: var(--pr-border-subtle); }
+.railThumb { position: absolute; top: 5px; height: 4px; border-radius: 2px; background: var(--pr-border-strong); transition: top .12s, height .12s; }
+.rail:hover .railThumb, .rail:focus-visible .railThumb { top: 4px; height: 6px; }
+.rail:hover::before, .rail:focus-visible::before { top: 4px; height: 6px; border-radius: 3px; }
+.rail:focus-visible { outline: 2px solid var(--pr-focus); outline-offset: 2px; border-radius: 4px; }
+/* where a scrolled grid goes on: each case it cuts fades into its own background there (--fade) */
+.fade { position: absolute; width: 32px; pointer-events: none; }
+.fade[data-side="end"] { background: linear-gradient(to right, transparent, var(--fade)); }
+.fade[data-side="start"] { background: linear-gradient(to left, transparent, var(--fade)); }
+@media (prefers-reduced-motion: reduce) { .railThumb { transition: none; } }
+/* one thin solid line per cell, shared with the next one (the dashed lines were noise around every case) */
+/* each cell is laid 1 px over its neighbours (BatteryScreen), so the line two cells share is one pixel, as on the outside */
+.cell { position: absolute; box-shadow: inset 0 0 0 1px var(--pr-border); pointer-events: none; }
+.gridHeader[data-kind="col"] { justify-content: center; text-align: center; }
+/* every column label carries its whole text as a title, so one cut with «…» shows whole on hover: the only header that takes the pointer */
+.gridHeader[data-kind="col"][title] { pointer-events: auto !important; cursor: default; }
+/* the description, empty until the agent writes it: a dashed block that asks for it */
+.describe { position: absolute; display: flex; align-items: center; height: 52px; padding: 0 var(--pr-space-4); border: 1px dashed var(--pr-border-strong); border-radius: var(--pr-radius-sm); background: transparent; color: var(--pr-text-secondary); font: inherit; font-size: 14px; line-height: 20px; text-align: left; cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .describe:hover { border-color: var(--pr-accent); color: var(--pr-foreground); } }
+.describe:focus-visible { outline: 2px solid var(--pr-focus); outline-offset: 2px; }
+.adds { position: absolute; display: flex; gap: var(--pr-space-2); }
+/* the text of the component's .md: its description and its sections */
+/* a word wider than the column (a long link) breaks, as its height is measured (docTextHeight) */
+.docText { position: absolute; color: var(--pr-foreground); font-size: 14px; line-height: 22px; letter-spacing: 0; overflow-wrap: anywhere; }
+.docText p, .docText ul, .docText ol, .docText pre { margin: 0; }
+.docText > * + * { margin-top: 12px; }
+.docText ul, .docText ol { padding-left: 20px; }
+.docText code { font-family: var(--pr-font-code); font-size: 13px; }
+/* a heading of the .md under its section's title (DocText): the text's size, heavier */
+.docText [data-heading] { font-weight: 600; }
+/* a code block keeps its lines, on 22 px like the text (DocText measures one line each); a long one scrolls sideways */
+.docText pre { overflow-x: auto; scrollbar-width: none; line-height: 22px; }
+.gridHeader[data-kind="title"] { color: var(--pr-foreground); font-size: 32px; font-weight: 600; line-height: 40px; letter-spacing: -.02em; }
+.gridHeader[data-kind="section"] { color: var(--pr-foreground); font-size: 20px; font-weight: 600; line-height: 28px; letter-spacing: -.01em; }
+.gridHeader[data-kind="row"] { justify-content: flex-end; text-align: right; color: var(--pr-foreground); }
+.frameNote { position: absolute; overflow: hidden; color: var(--pr-accent-strong); font-size: 12px; line-height: 16px; letter-spacing: 0; white-space: nowrap; text-overflow: ellipsis; pointer-events: none !important; }
+
+/* stress tests for the selected case: a floating bar on top of the canvas */
+.tests { position: absolute; top: var(--pr-space-3); left: 50%; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--pr-space-1); max-width: calc(100% - 32px); padding: 6px; border-radius: var(--pr-radius-floating); background: var(--pr-surface-raised); box-shadow: 0 0 0 1px var(--pr-border), var(--pr-shadow-raised); transform: translateX(-50%); }
+.testsLabel { max-width: 260px; overflow: hidden; padding: 0 var(--pr-space-2); color: var(--pr-text-secondary); font-size: 13px; line-height: 18px; letter-spacing: 0; white-space: nowrap; text-overflow: ellipsis; }
+.test[aria-pressed="true"] { background: var(--pr-accent); color: var(--pr-accent-foreground); box-shadow: none; }
+@media (hover: hover) and (pointer: fine) { .test[aria-pressed="true"]:hover:not(:disabled) { background: var(--pr-accent); opacity: .91; } }
+/* notes at the end of the sheet: whole, every name they list must be readable */
+.gridHeader[data-kind="footer"] { line-height: 20px; white-space: normal; }
+/* a missing variant's line: its name in a column of its own (the prop, as the page names it), the reason beside it.
+   The gap is FOOT_NAME_GAP in canvas/layout.ts */
+.gridHeader[data-kind="footer"]:has(.footName) { gap: var(--pr-space-4); }
+/* medium weight so the names read as a column in dark too; layout.ts measures them with NAME_WEIGHT */
+.footName { flex: none; overflow-wrap: anywhere; color: var(--pr-foreground); font-weight: 500; }
+.tests { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; justify-content: flex-start; }
+
+/* the main example's playground: a strip at the bottom of its box, on prune's own surface (never prune's text on
+   the app's background); sizes in canvas/Playground.tsx */
+.play { position: absolute; display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; padding: 12px 24px 0; border-top: 1px solid var(--pr-border); border-radius: 0 0 var(--pr-radius-sm) var(--pr-radius-sm); background: var(--pr-surface); }
+.playHead { display: flex; align-items: center; gap: var(--pr-space-2); height: 28px; }
+.playTitle { color: var(--pr-foreground); font-size: 13px; font-weight: 500; line-height: 20px; }
+.playGrid { display: grid; }
+.playField { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+/* a prop's name in words, in the UI's letter («loadingPosition» in mono read as code) */
+.playLabel { overflow: hidden; color: var(--pr-text-secondary); font-size: 12px; line-height: 16px; white-space: nowrap; text-overflow: ellipsis; }
+/* «Show N more» at the grid's end, on the line of the selects */
+.playMore { display: flex; align-items: flex-end; min-width: 0; }
+/* a control the designer moved: its name in the text colour, medium */
+.playField[data-picked] .playLabel { color: var(--pr-foreground); font-weight: 500; }
+.playSelect { height: 32px; min-width: 0; padding: 0 var(--pr-space-2); border: 1px solid var(--pr-border-strong); border-radius: var(--pr-radius-sm); background: var(--pr-surface); color: var(--pr-foreground); font: inherit; font-size: 13px; line-height: 20px; outline: none; }
+@media (hover: hover) and (pointer: fine) { .playSelect:not(:disabled):hover { border-color: var(--pr-text-muted); } }
+.playSelect:focus-visible { border-color: var(--pr-accent); box-shadow: 0 0 0 1px var(--pr-accent); }
+/* the text field: its text starts where a select's does (the select adds its own inset) */
+input.playSelect { padding-inline: 12px; }
+.playSelect::placeholder { color: var(--pr-text-muted); }
+/* off (the text with «Icon only», the icon with none): muted, field and select alike */
+.playSelect:disabled { opacity: 1; border-color: var(--pr-border); background: var(--pr-surface-muted); color: var(--pr-text-muted); cursor: not-allowed; }
+.playField[data-off] .playLabel { color: var(--pr-text-muted); font-weight: 400; }
+/* a missing variant's line: ask the agent for it, after its reason */
+.gridHeader[data-kind="footer"] { overflow: visible; }
+.gridHeader[data-kind="footer"] .frameTitleText { flex: 0 1 auto; min-width: 0; }
+/* beside the reason, not inside its text: focused, it never scrolls the clipped text */
+.footAsk { flex: none; margin: 0; padding: 0 4px; border: 0; border-radius: 4px; background: none; color: var(--pr-accent-strong); font: inherit; font-weight: 500; white-space: nowrap; cursor: pointer; pointer-events: auto !important; }
+.footAsk:active { opacity: .72; }
+@media (hover: hover) and (pointer: fine) { .footAsk:hover { text-decoration: underline; text-underline-offset: 3px; } }
+.footAsk:focus-visible { outline: 2px solid var(--pr-focus); outline-offset: 2px; }
+/* the other text a button can have, only for its width */
+.steady { display: inline-grid; justify-items: center; }
+.steady::after { content: attr(data-other); overflow: hidden; height: 0; visibility: hidden; }

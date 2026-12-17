@@ -1,0 +1,10 @@
+/* prune's toolbar, the same on the app, on a component's page and on the canvas of cases */
+.bar { display: inline-flex; align-items: center; gap: var(--pr-space-1); height: 44px; padding: 4px; border-radius: 16px; background: var(--pr-surface-raised); box-shadow: 0 0 0 1px var(--pr-border), var(--pr-shadow-raised); pointer-events: auto; }
+/* concentric radii, 16 - 4 = 12 */
+.bar > button[data-size] { width: 36px; height: 36px; border-radius: 12px; }
+.bar > button[data-size]:focus-visible { outline-offset: 0; }
+/* a hover that shows on surface-raised in both themes */
+@media (hover: hover) and (pointer: fine) { .bar > button[data-size]:hover:not(:disabled):not([aria-pressed="true"]):not([aria-disabled="true"]) { background: color-mix(in oklab, var(--pr-foreground) 7%, transparent); } }
+.bar > button[data-size]:active:not(:disabled):not([aria-pressed="true"]):not([aria-disabled="true"]) { background: color-mix(in oklab, var(--pr-foreground) 11%, transparent); }
+/* open, its panel or its menu shows: not the accent of a mode that is on, the strong hover; also with the pointer on it */
+.bar > button[data-size][aria-expanded="true"]:not([aria-pressed="true"]):not(:disabled):not([aria-disabled="true"]) { background: color-mix(in oklab, var(--pr-foreground) 11%, transparent); color: var(--pr-foreground); }

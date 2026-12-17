@@ -1,0 +1,67 @@
+{
+  "name": "prune-dev",
+  "version": "0.1.0",
+  "description": "Open any component of your React app, in development, as its own documentation page; comment on it and your agent changes the code.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "prune-dev": "bin/prune-dev.mjs"
+  },
+  "exports": {
+    "./vite": {
+      "types": "./vite.d.mts",
+      "default": "./vite.mjs"
+    },
+    "./next": {
+      "import": {
+        "types": "./next.d.mts",
+        "default": "./next.mjs"
+      },
+      "require": {
+        "types": "./next.d.cts",
+        "default": "./next.cjs"
+      }
+    },
+    "./loader": "./loader.mjs",
+    "./loader-core": "./loader-core.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin",
+    "cases",
+    "lib",
+    "server",
+    "skills",
+    "dist",
+    "vite.mjs",
+    "next.mjs",
+    "next.cjs",
+    "loader.mjs",
+    "loader-core.mjs",
+    "notice.mjs",
+    "notice-texts.mjs",
+    "vite.d.mts",
+    "next.d.mts",
+    "next.d.cts",
+    "README.md",
+    "LICENSE",
+    "THIRD-PARTY-LICENSES.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "peerDependencies": {
+    "react": ">=18 <20",
+    "react-dom": ">=18 <20",
+    "next": ">=14",
+    "vite": ">=5"
+  },
+  "peerDependenciesMeta": {
+    "next": {
+      "optional": true
+    },
+    "vite": {
+      "optional": true
+    }
+  }
+}

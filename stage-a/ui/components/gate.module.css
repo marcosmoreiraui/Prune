@@ -1,0 +1,22 @@
+/* The gate on the real app */
+.outline { position: fixed; top: 0; left: 0; z-index: 10; pointer-events: none; will-change: transform; }
+.label { position: fixed; top: 0; left: 0; z-index: 20; display: inline-flex; align-items: center; gap: var(--pr-space-1); max-width: 280px; height: 24px; padding: 0 8px; border-radius: var(--pr-radius-xs); background: var(--pr-accent); color: var(--pr-accent-foreground); font-size: 13px; font-weight: 600; line-height: 18px; letter-spacing: 0; white-space: nowrap; pointer-events: none; }
+.label[data-pinned] { box-shadow: var(--pr-shadow-raised); }
+.label svg { width: 14px; height: 14px; stroke-width: 2; flex: none; }
+.labelText { overflow: hidden; text-overflow: ellipsis; }
+.notice { position: fixed; bottom: 16px; left: 50%; z-index: 30; translate: -50% 0; padding: var(--pr-space-1) var(--pr-space-3); border-radius: var(--pr-radius-control); background: var(--pr-foreground); color: var(--pr-ink-inverse); font-size: 13px; line-height: 18px; letter-spacing: 0; pointer-events: none; }
+.notice[data-high] { bottom: 76px; width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box; }
+/* the menu next to the pinned component: dark in both themes, so it never reads as part of the app */
+.panel { position: fixed; top: 0; left: 0; z-index: 30; width: 336px; padding: 8px; border-radius: 20px; background: oklch(22% 0 0); color: oklch(96% 0 0); box-shadow: 0 0 0 1px oklch(32% 0 0), var(--pr-shadow-floating); pointer-events: auto; transition: opacity var(--pr-duration-fast) var(--pr-ease-enter), translate var(--pr-duration-fast) var(--pr-ease-enter); }
+@starting-style { .panel { opacity: 0; translate: -4px 0; } }
+.panelName { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 12px; font-size: 15px; font-weight: 600; line-height: 20px; }
+.panelName svg { width: 18px; height: 18px; stroke-width: 1.75; flex: none; color: oklch(72% 0 0); }
+.item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; color: inherit; font-size: 15px; font-weight: 400; line-height: 20px; text-align: left; cursor: default; outline: none; transition: background-color var(--pr-duration-instant) ease; }
+.item[data-primary] { font-weight: 500; }
+.item svg { width: 18px; height: 18px; stroke-width: 1.75; flex: none; color: oklch(72% 0 0); }
+@media (hover: hover) and (pointer: fine) { .item:hover { background: oklch(30% 0 0); } }
+.item:focus { background: oklch(30% 0 0); }
+.item:focus-visible { box-shadow: inset 0 0 0 2px #6ba3ff; }
+.itemLabel { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shortcut { flex: none; color: oklch(70% 0 0); font-size: 14px; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .panel { transition: opacity var(--pr-duration-instant) linear; } @starting-style { .panel { translate: none; } } }

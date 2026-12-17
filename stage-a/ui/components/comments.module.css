@@ -1,0 +1,34 @@
+/* a comment, the same on the app's screen and on a component's page (CommentList.tsx) */
+.groups, .list { display: flex; flex-direction: column; gap: var(--pr-space-1); margin: 0; padding: 0; list-style: none; }
+.group { display: flex; flex-direction: column; gap: var(--pr-space-1); }
+.group + .group { margin-top: var(--pr-space-2); }
+.groupTitle { display: flex; align-items: baseline; gap: var(--pr-space-2); min-width: 0; padding: 0 var(--pr-space-2); color: var(--pr-text-secondary); font-size: 13px; font-weight: 600; line-height: 18px; }
+.groupTitle > a, .groupTitle > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.groupTitle > a { color: inherit; text-decoration: underline; text-decoration-color: var(--pr-border-strong); text-underline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .groupTitle > a:hover { color: var(--pr-foreground); } }
+.groupTitle > a:focus-visible { outline: 2px solid var(--pr-focus); outline-offset: 2px; border-radius: 2px; }
+.groupRoute { flex: none; color: var(--pr-text-muted); font-weight: 400; }
+
+.item { position: relative; display: flex; align-items: flex-start; gap: var(--pr-space-1); border-radius: 12px; transition: background-color var(--pr-duration-instant) ease; }
+@media (hover: hover) and (pointer: fine) { .item:hover { background: color-mix(in oklab, var(--pr-foreground) 5%, transparent); } }
+.item[data-active] { background: var(--pr-accent-subtle); }
+.open { display: grid; flex: 1 1 auto; grid-template-columns: 22px minmax(0, 1fr); gap: var(--pr-space-2); min-width: 0; padding: var(--pr-space-2); border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.open:focus-visible { outline: 2px solid var(--pr-focus); outline-offset: -2px; }
+.pin { display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 11px 11px 11px 4px; background: var(--pr-accent); color: var(--pr-accent-foreground); font-size: 12px; font-weight: 600; line-height: 18px; font-variant-numeric: tabular-nums; }
+.pin[data-status="read"] { background: var(--pr-surface-raised); color: var(--pr-info); box-shadow: inset 0 0 0 2px var(--pr-info); }
+.pin[data-status="resolved"] { background: var(--pr-success); color: var(--pr-ink-inverse); }
+.pin[data-status="lost"], .pin[data-status="local"] { background: var(--pr-surface-raised); color: var(--pr-text-secondary); box-shadow: inset 0 0 0 2px var(--pr-border-strong); }
+.lines { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.actions { display: flex; flex: none; gap: 2px; padding: 4px 4px 0 0; }
+
+.text { margin: 0; color: var(--pr-foreground); font-size: 14px; line-height: 20px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.text[data-clamp] { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 3; -webkit-box-orient: vertical; white-space: normal; }
+.meta { margin: 0; overflow: hidden; color: var(--pr-text-secondary); font-size: 12px; line-height: 16px; text-overflow: ellipsis; overflow-wrap: anywhere; }
+.meta[data-status="resolved"] { color: var(--pr-success); font-weight: 500; }
+
+/* «Comment 3 deleted · Undo»: as tall and as round as the toolbar and the notice of lost comments (44, 16) */
+.undo { display: inline-flex; align-items: center; gap: var(--pr-space-2); min-height: 44px; padding: 4px 4px 4px 16px; border-radius: 16px; background: var(--pr-foreground); color: var(--pr-ink-inverse); font-size: 13px; line-height: 18px; pointer-events: auto; }
+.undo > button { color: var(--pr-ink-inverse); font-weight: 600; }
+@media (hover: hover) and (pointer: fine) { .undo > button:hover { background: color-mix(in oklab, var(--pr-ink-inverse) 14%, transparent); } }
+.undo > button:focus-visible { outline: 2px solid var(--pr-focus); outline-offset: 0; }
+.undo > span:only-child { padding-right: 8px; }

@@ -1,0 +1,6 @@
+{
+  "name": "prune-tests-react-18-3",
+  "private": true,
+  "description": "React 18.3 for prune's tests (vitest.react18.config.ts). Install: npm ci in this folder.",
+  "dependencies": { "react": "18.3.1", "react-dom": "18.3.1" }
+}
